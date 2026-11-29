@@ -1,6 +1,6 @@
 ---
 name: confluence
-version: 1.11.11
+version: 1.11.12
 description: "Use a Confluence wiki as an external knowledge base. Search, read and summarise pages; browse spaces and page trees; create/update/delete/move/copy pages; find edits by actor and time; view or restore versions; manage comments, attachments, labels and watches. Every write accepts --dry-run; session read-only mode blocks writes unless --allow-writes is set. Use when the user gives a Confluence URL or ID, mentions a Confluence/wiki page, asks to find or edit content, find their edits for a worklog, inspect history, manage page resources, check their identity, or use dry-run/read-only mode. Works with Confluence Cloud and Data Center / Server."
 metadata:
   requires:
@@ -175,7 +175,7 @@ to the whole batch.
 
 ## Agent-facing conventions
 
-- **Skill handshake — set `CONFLUENCE_CLI_SKILL=1.11.11`.** Once you have
+- **Skill handshake — set `CONFLUENCE_CLI_SKILL=1.11.12`.** Once you have
   loaded this Skill, export that exact value in the environment used to run the
   CLI. The CLI compares it with the embedded Skill version and emits a
   structured stderr notice when the Skill is missing, old, or uses the legacy
@@ -198,14 +198,17 @@ to the whole batch.
 A reply is posted under the user's name. Help them decide what to say to the
 person who asked by preparing the relevant facts and a draft.
 
-- **Classify the writer first** — the `[AI]` link in the body means a machine wrote
-  it; `version.by` names who did. Confluence comments carry no bot flag, so anything
-  you cannot recognize as automation is a person.
+- **Classify the writer first** — a body starting with the `[AI]` attribution
+  link (`[[AI]](https://angelmsger.github.io/confluence-cli/) ` in default
+  Markdown output) means a machine wrote it; `version.by` names who did.
+  Confluence comments carry no bot flag, so anything you cannot recognize as
+  automation (including quoted `[AI]` links) is a person.
 - **For a human-authored comment:** state the reason once per session, then go one
   comment at a time — quote what they asked, show your reasoning, and hand over a
   labeled *draft* for the user to approve or rewrite. One approval covers one
   comment. If the user knowingly asks for bulk replies anyway, comply and keep the
-  `[AI]` marker on every one.
+  `[AI]` marker on every agent-written reply (still omitting it on any reply the
+  user wrote or rewrote).
 - **Bot or agent counterparts** do not need the per-comment gate — use existing
   authorization to reply and keep attribution.
 
@@ -213,24 +216,28 @@ Full protocol: [replying-to-people.md](references/replying-to-people.md).
 
 ## AI attribution (agent writes)
 
-Mark content you author with one AI attribution link. For existing pages,
-identify the AI-edited sections and preserve the human's content; do not label
-their whole page as AI-generated. A title-only update keeps the body unchanged.
+Mark content you author with plain-ASCII `[AI]` (never an emoji — some Data
+Center databases can't store 4-byte characters). For existing pages, identify
+the AI-edited sections and preserve the human's content; do not label their
+whole page as AI-generated. A title-only update keeps the body unchanged.
 Human-authored text, including a reply the user writes or rewrites, is posted
-verbatim without an AI marker. Keep attribution once per page/comment.
+verbatim without an AI marker; approving an agent draft keeps attribution. Keep
+or replace attribution once per page/comment. The CLI does not add attribution
+automatically.
 
-- **Pages** — use an Info macro for storage or the format's native link syntax
-  for markdown/wiki. See
+- **Pages** — for a wholly agent-written page, add a top attribution banner (Info macro for storage, blockquote
+  for markdown, or wiki link syntax for wiki) composed naturally in the page's
+  language (not fixed copy). Link the leading `[AI]` marker to the active host
+  coding agent's official homepage when known (fall back to plain `[AI]` when
+  unknown), and keep `confluence-cli` linked to
+  `https://angelmsger.github.io/confluence-cli/`. On a human-authored page, place attribution within the section you changed and preserve existing authorship. See
   [writing-pages.md](references/writing-pages.md).
-- **Comments** — prefix the body with a clickable **`[AI]`** tag. Comment bodies are
-  storage XHTML by default, so use an `<a>` anchor with literal brackets in its text —
-  `<a href="url">[AI]</a>`, **not** `[AI](url)`. See
-  [comments.md](references/comments.md).
-
-Write the attribution sentence in the **same language as the content** (the user's
-language); keep the plain-ASCII `[AI]` marker (never an emoji — some Data Center
-databases can't store 4-byte characters), the URL
-`https://angelmsger.github.io/confluence-cli/`, and the `confluence-cli` label constant.
+- **Comments** — prefix inline on the opening line (not on a separate line)
+  with a clickable **`[AI]`** tag linking to
+  `https://angelmsger.github.io/confluence-cli/`. Comment bodies are storage
+  XHTML by default, so use `<a href="https://angelmsger.github.io/confluence-cli/">[AI]</a> `
+  (**not** `[AI](url)`), or `[\[AI\]|https://angelmsger.github.io/confluence-cli/] `
+  for wiki. See [comments.md](references/comments.md).
 
 ## Configuration & credentials (agents)
 

@@ -1,5 +1,23 @@
 # Agent Guide
 
+<!-- fx:begin workspace-context -->
+## Workspace context
+
+This repository is a CLI member of the agent-clis family.
+Canonical workspace hub: [agent-clis-workspace](https://github.com/AngelMsger/agent-clis-workspace).
+
+If no parent workspace `AGENTS.md` (marked `fx:derived`) is active in this session, discover workspace rules in order:
+
+1. **Sibling hub checkout** (cloud or multi-repo workspace): if `agent-clis-workspace` is mounted alongside this repository (for example `../agent-clis-workspace`), read `AGENTS.md`, `docs/agent-facing-cli-best-practices.md`, `docs/building-an-agent-facing-cli.md` directly from it. If mounted under another name, identify the hub by its Git remote.
+2. **Bundled dependency contract** (offline standalone fallback): resolve `agent-cli-kit` (`go list -m -f '{{.Dir}}' github.com/angelmsger/agent-cli-kit`) and read `docs/cli-contract.md` if present. If the pinned version or local cache lacks that file, continue to the next step.
+3. **Remote hub or standalone guardrail**: if the local rules are unavailable and network or code-host access is available, consult [agent-clis-workspace](https://github.com/AngelMsger/agent-clis-workspace) (`AGENTS.md`, `docs/agent-facing-cli-best-practices.md`, `docs/building-an-agent-facing-cli.md`) before changing cross-repository contracts; when working offline without sibling repositories, report any unverified cross-repository alignment scope in the handoff.
+
+Standalone invariants:
+- Keep maintained documentation, code comments, and commits in English.
+- Fix shared kit packages in agent-cli-kit rather than local copies or go.mod replace directives.
+- Preserve family stdout/stderr separation, list and error envelopes, exit codes, --dry-run, read-only posture, and Skill sync contracts.
+<!-- fx:end workspace-context -->
+
 This file orients coding agents (Claude Code and others) working in this
 repository. It is intentionally short — the real guidance lives elsewhere.
 
