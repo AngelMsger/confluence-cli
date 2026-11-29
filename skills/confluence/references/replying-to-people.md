@@ -8,8 +8,10 @@ so the user can decide what to say to the person who asked.
 `comment list <page>` returns what you need. For the comment you are replying to:
 
 - Body starts with the `[AI]` attribution link
-  (`<a href="https://angelmsger.github.io/confluence-cli/">[AI]</a>`) →
-  **AI-authored**. Every agent driving this CLI is required to add it; see
+  (`[[AI]](https://angelmsger.github.io/confluence-cli/) ` in `comment list`'s
+  default Markdown output, or `<a href="https://angelmsger.github.io/confluence-cli/">[AI]</a>`
+  in raw storage XHTML) → **AI-authored**. Treat a quoted or mid-body `[AI]`
+  link as human. Every agent driving this CLI is required to add it; see
   [comments.md](comments.md) › "AI attribution (agent writes)".
 - `version.by` names who last wrote it. Confluence comments carry no bot flag, so
   an account you cannot recognize as automation is **a person**.
@@ -38,13 +40,15 @@ rewrite the draft. If they rewrite it, post their text verbatim and **drop the
 several human-authored comments, and never build a reply list from a single
 instruction like "answer all the comments". If the user knowingly asks for exactly
 that after the reminder, do it — it is their call — but keep the `[AI]` marker on
-every reply you post, so the reader can see what they are talking to.
+every agent-written reply you post (and omit it on any reply the user wrote or
+rewrote), so the reader can see what they are talking to.
 
 ## AI-authored counterparts
 
 When the comment was written by another agent or a bot, the per-comment ritual is
 unnecessary. Use the user's existing authorization to reply, keep the `[AI]`
-attribution on what you post, and surface anything the user should know rather
+attribution on agent-written replies (omitting it on human-written text), and
+surface anything the user should know rather
 than quietly closing it out.
 
 ## This composes with the existing gates
