@@ -2,6 +2,7 @@ package app
 
 import (
 	"encoding/json"
+	"github.com/angelmsger/agent-cli-kit/credstore"
 	"io"
 	"net/http"
 	"net/http/httptest"
@@ -12,11 +13,10 @@ import (
 
 	"github.com/angelmsger/confluence-cli/pkg/apiclient"
 	cerrors "github.com/angelmsger/confluence-cli/pkg/errors"
-	"github.com/zalando/go-keyring"
 )
 
 func TestMain(m *testing.M) {
-	keyring.MockInit()
+	credstore.MockInit()
 	os.Exit(m.Run())
 }
 

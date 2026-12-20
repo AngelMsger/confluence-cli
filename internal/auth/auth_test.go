@@ -28,7 +28,7 @@ func newStoreWithKeyring(dir string, backend credstore.Backend) *Store {
 
 func TestMain(m *testing.M) {
 	// Use an in-memory keychain for all tests in this package.
-	keyring.MockInit()
+	credstore.MockInit()
 	os.Exit(m.Run())
 }
 
