@@ -2,12 +2,12 @@ package app
 
 import (
 	"errors"
+	"github.com/angelmsger/agent-cli-kit/credstore"
 	"os"
 	"testing"
 
 	"github.com/angelmsger/confluence-cli/internal/auth"
 	"github.com/angelmsger/confluence-cli/internal/config"
-	"github.com/zalando/go-keyring"
 )
 
 // A stored secret is keyed by the server's host and the scheme, so a team
@@ -54,7 +54,7 @@ func TestConfigInitKeepsTheCredentialWhenTheURLChangesOnTheSameHost(t *testing.T
 		{"deployment path", "https://confluence.example.test", "https://confluence.example.test/wiki"},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
-			keyring.MockInit()
+			credstore.MockInit()
 			s, _, _ := loginStateForTest(t)
 			before := personalContext("default", tc.before, config.SchemePAT)
 			saveSecret(t, s, before, "previous-token")
@@ -99,7 +99,7 @@ func TestConfigInitForgetsOnlyCredentialsNoContextUses(t *testing.T) {
 		},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
-			keyring.MockInit()
+			credstore.MockInit()
 			s, _, _ := loginStateForTest(t)
 			saveSecret(t, s, old, "old-secret")
 			existing := config.File{CurrentContext: "default", Contexts: []config.NamedContext{old}}
@@ -127,7 +127,7 @@ func TestConfigInitForgetsOnlyCredentialsNoContextUses(t *testing.T) {
 }
 
 func TestDeleteContextKeepsACredentialAnotherContextUses(t *testing.T) {
-	keyring.MockInit()
+	credstore.MockInit()
 	s, _, _ := loginStateForTest(t)
 	file := config.File{CurrentContext: "default", Contexts: []config.NamedContext{
 		personalContext("default", "https://confluence.example.test/wiki/", config.SchemePAT),
@@ -175,7 +175,7 @@ func TestDeleteContextKeepsACredentialAnotherContextUses(t *testing.T) {
 // Cleanup has to address the same account: a fixed default would delete the
 // token of another context and leave the real secret behind.
 func TestDeleteContextResolvesTheSchemeOfAContextWithoutOne(t *testing.T) {
-	keyring.MockInit()
+	credstore.MockInit()
 	s, _, _ := loginStateForTest(t)
 	const cloud = "https://cloud.example.test/wiki"
 	file := config.File{CurrentContext: "token", Contexts: []config.NamedContext{
@@ -214,7 +214,7 @@ func TestDeleteContextResolvesTheSchemeOfAContextWithoutOne(t *testing.T) {
 // A failed config write leaves the context in the file, so its credential must
 // stay resolvable as well.
 func TestDeleteContextKeepsTheCredentialWhenTheConfigWriteFails(t *testing.T) {
-	keyring.MockInit()
+	credstore.MockInit()
 	s, _, _ := loginStateForTest(t)
 	file := config.File{CurrentContext: "default", Contexts: []config.NamedContext{
 		personalContext("default", "https://confluence.example.test/wiki", config.SchemePAT),

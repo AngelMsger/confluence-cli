@@ -20,7 +20,6 @@ import (
 	"github.com/angelmsger/confluence-cli/pkg/constants"
 	cerrors "github.com/angelmsger/confluence-cli/pkg/errors"
 	"github.com/spf13/cobra"
-	"github.com/zalando/go-keyring"
 )
 
 // The decision itself is agent-cli-kit/reuse's and tested there. These tests
@@ -543,7 +542,7 @@ func TestAuthReusePreservesWorkingTokenWithoutUsername(t *testing.T) {
 func TestAuthReuseCommandVerifiesNativeStoredCredential(t *testing.T) {
 	for _, flavor := range []string{"cloud", "datacenter"} {
 		t.Run(flavor, func(t *testing.T) {
-			keyring.MockInit()
+			credstore.MockInit()
 			requests := 0
 			server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 				requests++
@@ -586,7 +585,7 @@ func TestAuthReuseCommandVerifiesNativeStoredCredential(t *testing.T) {
 }
 
 func TestAuthReusePreservesLegacyStoreKeyUnderEquivalentOverride(t *testing.T) {
-	keyring.MockInit()
+	credstore.MockInit()
 	legacy := "https://SERVICE.example.test:443/deploy/"
 	s, _, services := reuseFixture(t,
 		config.NamedContext{Name: "personal", BaseURL: legacy, Auth: config.AuthConfig{Scheme: "basic", Username: "existing-user"}},
@@ -737,7 +736,7 @@ func TestCanonicalAccountDoesNotMixIdentifierKinds(t *testing.T) {
 
 // doctor offers reuse when only the current-user probe is rejected.
 func TestDoctorOffersReuseWhenOnlyCurrentUserIsRejected(t *testing.T) {
-	keyring.MockInit()
+	credstore.MockInit()
 	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		if strings.Contains(r.URL.Path, "user/current") {
 			w.WriteHeader(http.StatusUnauthorized)
